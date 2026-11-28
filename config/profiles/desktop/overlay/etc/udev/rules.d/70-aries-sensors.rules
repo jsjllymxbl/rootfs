@@ -1,0 +1,13 @@
+# Xiaomi Mi 2 (aries) sensor calibration.
+
+# iio-sensor-proxy refuses to use an IIO proximity sensor unless a "near"
+# threshold is known; without the property it logs "Found proximity
+# sensor but no PROXIMITY_NEAR_LEVEL udev property" and drops the sensor.
+#
+# The ISL29029 reports an 8 bit proximity value.  Measured on an aries:
+# about 0x23 (35) in open air with the phone on a desk, and 0xFF (255,
+# saturated) with a hand over the sensor.  The proxy compares against
+# this value with a 10% margin in either direction (so 110 to go near,
+# 90 to come back), which leaves the whole gap between the two readings
+# unused.
+SUBSYSTEM=="iio", TEST=="in_proximity_raw", ENV{PROXIMITY_NEAR_LEVEL}="100"
