@@ -8,6 +8,7 @@ udisks2
 # 桌面集成
 xdg-desktop-portal
 xdg-desktop-portal-gnome
+gnome-bluetooth
 
 # 应用
 gnome-console

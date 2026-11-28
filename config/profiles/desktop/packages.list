@@ -30,6 +30,10 @@ xprop
 pulseaudio-utils
 rtkit
 
+# 蓝牙（WCN3660 走 WCNSS 的 SMD 通道，hci0 由 btqcomsmd 注册）
+bluez
+bluez-openrc
+
 # 中文环境
 lang
 font-noto-cjk

@@ -7,6 +7,7 @@ openrc-settingsd:default
 networkmanager:default
 rtkit:default
 udev-postmount:default
+bluetooth:default
 
 # 待做：内核露出加速度计后启用
 # iio-sensor-proxy:default

@@ -3,6 +3,9 @@
 plasma-mobile-meta
 plasma-mobile
 
+# bluedevil 依赖 obexd；避免EDS超时无法注册 ObexAgent
+bluez-obexd
+
 # 应用
 dolphin
 qmlkonsole
