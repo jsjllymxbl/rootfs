@@ -16,3 +16,4 @@ regdom:boot
 adbd:default
 buffyboard:default
 dropbear:default
+zram-init:default

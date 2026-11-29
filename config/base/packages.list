@@ -34,3 +34,7 @@ buffyboard
 # 存储
 e2fsprogs
 dosfstools
+
+# zram 交换
+zram-init
+zram-init-openrc
