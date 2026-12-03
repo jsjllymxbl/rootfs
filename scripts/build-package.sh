@@ -136,8 +136,10 @@ if [ -f "$PKG_DIR/APKBUILD" ]; then
 	pubkey=$(basename "$privkey").pub
 	install -m 0644 "$BUILD_ROOT$privkey.pub" "$BUILD_ROOT/etc/apk/keys/"
 
+	# 本地仓库里可能有旧 key 签的索引/预编译 apk；让 abuild 建索引时
+	# 允许不受信任的包，否则 apk index 会拒绝更新整个 local 仓库。
 	chroot "$BUILD_ROOT" /bin/sh -c \
-		"cd /build/local/$PKG && REPODEST=/packages JOBS=$JOBS abuild -F -r"
+		"cd /build/local/$PKG && REPODEST=/packages JOBS=$JOBS APK='apk --allow-untrusted' abuild -F -r"
 else
 	# 预编译包：直接放进本地仓库并重建索引，不走 abuild
 	log "导入预编译包 $PKG"
