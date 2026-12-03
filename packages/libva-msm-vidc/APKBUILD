@@ -1,0 +1,27 @@
+# VA-API backend for the APQ8064 msm8960-vidc decoder.
+# Source snapshot: https://github.com/jsjllymxbl/linux/tree/apq8064-7.2-xiaomi-aries/tools/media/libva-msm-vidc @ 4778b6f
+
+pkgname=libva-msm-vidc
+pkgver=20261204
+pkgrel=0
+pkgdesc="VA-API backend for the APQ8064 msm8960-vidc decoder"
+url="https://www.kernel.org/"
+arch="armv7"
+license="GPL-2.0-only"
+depends="libva"
+makedepends="build-base libva-dev linux-headers pkgconf"
+options="!check"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+build() {
+	make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+	install -Dm755 msm_drv_video.so "$pkgdir/usr/lib/dri/msm_drv_video.so"
+}
+
+sha512sums="
+a4aef788d1153784918ed990d39a91f9b06beb6090d56cae544c2cda6fccbb760095a4d62ff06c719363870412ede8369760494d09761a414ade2b6e85c5917c  libva-msm-vidc-20261204.tar.gz
+"

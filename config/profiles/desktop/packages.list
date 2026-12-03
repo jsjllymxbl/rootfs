@@ -24,9 +24,10 @@ tinydm-openrc
 iio-sensor-proxy
 upower
 
-# 图形：Xwayland；mesa 由 packages_local.list 提供
+# 图形：Xwayland；mesa 与 libva-msm-vidc 由 packages_local.list 提供
 xwayland
 xprop
+libva
 
 # 声音
 pulseaudio-utils
