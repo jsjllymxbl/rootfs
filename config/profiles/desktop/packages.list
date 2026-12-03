@@ -8,6 +8,8 @@ elogind
 elogind-openrc
 polkit-elogind
 polkit-openrc
+openrc-settingsd
+openrc-settingsd-openrc
 
 # 网络
 networkmanager
