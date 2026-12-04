@@ -23,6 +23,7 @@ iw
 
 # 远程访问与工具
 dropbear
+openssh-sftp-server
 curl
 sudo
 nano
