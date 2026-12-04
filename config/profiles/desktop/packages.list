@@ -29,6 +29,9 @@ xwayland
 xprop
 libva
 
+# 播放器
+mpv
+
 # 声音
 pulseaudio-utils
 rtkit
