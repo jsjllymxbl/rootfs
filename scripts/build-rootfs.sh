@@ -36,7 +36,7 @@ ADD_PACKAGES=${ADD_PACKAGES:-}
 SERVICES=${SERVICES:-}
 ADD_SERVICES=${ADD_SERVICES:-}
 
-APK_BRANCH=${APK_BRANCH:-latest-stable}
+APK_BRANCH=${APK_BRANCH:-}
 APK_UPGRADE=${APK_UPGRADE:-yes}
 # 用 - 而非 :-：命令行传空表示锁定 root，不能被默认值吃掉
 ROOT_PASSWORD=${ROOT_PASSWORD-alpine}
@@ -337,6 +337,9 @@ fi
 
 validate_layers
 [ -n "$TARBALL" ] && [ -f "$TARBALL" ] || die "缺少 minirootfs（make fetch 会下载，或 ALPINE_RELEASE=... ）"
+APK_BRANCH=$(APK_BRANCH="$APK_BRANCH" TARBALL="$TARBALL" ARCH="$ARCH" bash "$SRC_DIR/scripts/apk-branch.sh") \
+	|| die "解析 apk 分支失败"
+log "apk 仓库分支: $APK_BRANCH"
 [ -e /proc/sys/fs/binfmt_misc/qemu-arm ] \
 	|| die '没有 armv7 binfmt（sudo apt install qemu-user-binfmt）'
 

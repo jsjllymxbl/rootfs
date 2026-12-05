@@ -81,10 +81,12 @@ make clean / distclean      # 卸载挂载后删除 work/ 和 out/
 | `SERVICES` / `ADD_SERVICES` | 替换 / 追加服务 | 空 |
 | `ROOT_PASSWORD` | root 密码（空 = 不设置） | `alpine` |
 | `KERNEL_MODULES` | 内核模块目录 | 空 |
-| `APK_BRANCH` / `APK_UPGRADE` | Alpine 分支 / 是否升级 | `latest-stable` / `yes` |
-| `ALPINE_RELEASE` | 固定 minirootfs 版本 | latest-stable |
+| `APK_BRANCH` / `APK_UPGRADE` | Alpine 分支 / 是否升级；为空跟随 minirootfs，显式值原样传递 | 空 / `yes` |
+| `ALPINE_RELEASE` | 固定 minirootfs 版本；留空自动跟随最新稳定版 | 空（跟随最新） |
 | `TARGET_DIR` | 设备安装目录 | `/data/rootfs` |
 | `COMPRESS` | `gzip` / `xz` / `none` | `gzip` |
+
+`ALPINE_RELEASE` 留空时每次 `make` 都查镜像，发现新版自动下载，网络不通则用本地缓存。
 
 ## 目录
 

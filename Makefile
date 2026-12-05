@@ -45,11 +45,13 @@ $(shell t=$$(cat $(MINIROOTFS) 2>/dev/null); \
 ROOTFS_DIR := $(WORK)/rootfs
 ROOTFS_TAR ?= $(OUT)/rootfs-$(PROFILE_SLUG).tar.gz
 
-APK_BRANCH ?= latest-stable
+APK_BRANCH ?=
+# 包名跟随具体分支；TARBALL 留空让脚本查镜像，网络不通再退回本地 tarball
+APK_BRANCH_RESOLVED := $(shell APK_BRANCH='$(APK_BRANCH)' ARCH='$(ARCH)' MIRROR='$(MIRROR)' SRC_DIR='$(SRC)' bash $(SRC)/scripts/apk-branch.sh 2>/dev/null || echo latest-stable)
 
 TARGET_DIR ?= /data/rootfs
 DATE       ?= $(shell date +%Y%m%d)
-ZIP_NAME   ?= aries-alpine-$(PROFILE_SLUG)-$(APK_BRANCH)-$(DATE).zip
+ZIP_NAME   ?= aries-alpine-$(PROFILE_SLUG)-$(APK_BRANCH_RESOLVED)-$(DATE).zip
 ZIP        ?= $(OUT)/$(ZIP_NAME)
 
 APK_UPGRADE   ?= yes
@@ -131,13 +133,13 @@ endef
 define PACKAGE_ENV
 	SRC_DIR='$(SRC)' WORK_DIR='$(WORK_ROOT)' OUT_DIR='$(OUT)' \
 	TARBALL='$(shell cat $(MINIROOTFS) 2>/dev/null)' REPOS_FILE='$(REPOS_FILE)' \
-	APK_BRANCH='$(APK_BRANCH)' APK_CACHE='$(APK_CACHE)' \
+	APK_BRANCH='$(APK_BRANCH)' APK_CACHE='$(APK_CACHE)' ARCH='$(ARCH)' \
 	JOBS='$(JOBS)' PKG_DIR='$(SRC)/packages/$(PKG)' \
 	BUILD_ROOT='$(PKGBUILD_ROOT)' OUT_PACKAGES='$(PACKAGES_OUT)'
 endef
 
 .PHONY: all fetch package rootfs zip shell check show profiles check-profile \
-        ensure-work clean distclean help
+        ensure-work clean distclean help FORCE
 
 all: $(ZIP)
 
@@ -184,9 +186,14 @@ FETCH_ENV = ALPINE_RELEASE='$(ALPINE_RELEASE)' ARCH='$(ARCH)' MIRROR='$(MIRROR)'
 fetch:
 	@$(FETCH_ENV) bash $(FETCH_MINIROOTFS)
 
-$(MINIROOTFS): $(FETCH_MINIROOTFS) | ensure-work
-	@$(FETCH_ENV) bash $(FETCH_MINIROOTFS) > $@.tmp
-	@mv -f $@.tmp $@
+FORCE:
+
+# 每次解析最新版本；只在路径变化时更新 stamp，避免旧包挡道或无谓重编。
+$(MINIROOTFS): $(FETCH_MINIROOTFS) FORCE | ensure-work
+	@if [ -z '$(MINIROOTFS_SKIP_FETCH)' ] || [ ! -s '$@' ] || [ ! -f "$$(cat '$@' 2>/dev/null)" ]; then \
+		$(FETCH_ENV) bash $(FETCH_MINIROOTFS) > $@.tmp; \
+		if cmp -s "$@" "$@.tmp" 2>/dev/null; then rm -f "$@.tmp"; else mv -f "$@.tmp" "$@"; fi; \
+	fi
 
 package: $(MINIROOTFS) | check-profile
 	$(RUN) env $(PACKAGE_ENV) bash $(BUILD_PACKAGE) $(PKG)
@@ -196,7 +203,7 @@ $(LOCAL_STAMP_DIR): | ensure-work
 
 define LOCAL_PKG_RULE
 $(call local_stamp,$(1)): $(BUILD_PACKAGE) | $(LOCAL_STAMP_DIR)
-	@$(MAKE) --no-print-directory package PKG=$(1)
+	@$(MAKE) --no-print-directory package PKG=$(1) MINIROOTFS_SKIP_FETCH=1
 	@touch $$@
 endef
 $(foreach p,$(LOCAL_RECIPES),$(eval $(call LOCAL_PKG_RULE,$(p))))

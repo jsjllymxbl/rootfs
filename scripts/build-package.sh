@@ -18,14 +18,20 @@ PKG_DIR=${PKG_DIR:-$SRC_DIR/packages/$PKG}
 BUILD_ROOT=${BUILD_ROOT:-$WORK_DIR/pkgbuild}
 OUT_PACKAGES=${OUT_PACKAGES:-$OUT_DIR/packages}
 TARBALL=${TARBALL:-}
-[ -n "$TARBALL" ] || TARBALL=$(ls -1 "$SRC_DIR"/alpine-minirootfs-*-armv7.tar.gz 2>/dev/null | sort -V | tail -1 || true)
+ARCH=${ARCH:-armv7}
+[ -n "$TARBALL" ] || TARBALL=$(ls -1 "$SRC_DIR"/alpine-minirootfs-*-"$ARCH".tar.gz 2>/dev/null | sort -V | tail -1 || true)
 REPOS_FILE=${REPOS_FILE:-$SRC_DIR/config/base/repositories}
-APK_BRANCH=${APK_BRANCH:-latest-stable}
+APK_BRANCH=${APK_BRANCH:-}
 APK_CACHE=${APK_CACHE:-$WORK_DIR/apkcache}
 JOBS=${JOBS:-6}
 
 log()  { printf '==> %s\n' "$*"; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+if [ "$MODE" = build ]; then
+	APK_BRANCH=$(APK_BRANCH="$APK_BRANCH" TARBALL="$TARBALL" ARCH="$ARCH" bash "$SRC_DIR/scripts/apk-branch.sh") \
+		|| die "解析 apk 分支失败"
+fi
 
 write_repos() {
 	mkdir -p "$(dirname "$1")"
