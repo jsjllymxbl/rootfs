@@ -115,6 +115,8 @@ if [ -x "$BUILD_ROOT/sbin/apk" ]; then
 	write_repos "$BUILD_ROOT/etc/apk/repositories"
 	mount_in
 	run 'apk update'
+	# chroot 若在上次 apk add 前中断，只解包了 minirootfs，这里补装（幂等）
+	run 'command -v abuild >/dev/null 2>&1 || apk add abuild fakeroot'
 else
 	setup_chroot
 fi
