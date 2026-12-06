@@ -1,0 +1,52 @@
+maintainer="team/phosh <achill@achill.org>"
+pkgname=xdg-desktop-portal-phosh
+pkgver=0.59.0
+pkgrel=0
+pkgdesc="xdg-desktop-portal implementation using GTK/GNOME/Phosh"
+url="https://gitlab.gnome.org/World/Phosh/xdg-desktop-portal-phosh"
+arch="all"
+license="GPL-3.0-or-later"
+depends="
+	gsettings-desktop-schemas
+	xdg-desktop-portal
+	"
+makedepends="
+	cargo
+	rust
+	gnome-desktop-dev
+	libadwaita-dev
+	meson
+	py3-docutils
+	xdg-desktop-portal-dev
+	"
+subpackages="
+	$pkgname-doc
+	$pkgname-lang
+	$pkgname-systemd
+	"
+source="https://sources.phosh.mobi/releases/xdg-desktop-portal-phosh/xdg-desktop-portal-phosh-${pkgver/_/.}.tar.xz"
+options="!check net" # no tests, cargo modules for pfs
+builddir="$srcdir/$pkgname-${pkgver/_/.}"
+
+prepare() {
+	default_prepare
+	sed -i 's/\.rc/_rc/' meson.build
+}
+
+build() {
+	abuild-meson \
+		. output
+	meson compile -C output
+}
+
+check() {
+	meson test --print-errorlogs -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+}
+
+sha512sums="
+5543f364efa5ead31989a3a6c6f579a306d30ae717d0f1051efda2efc2725ccd6de0cf2df9dece63175cec2ff7a6048ab7379904dd1be60255b92b8b4174b4ed  xdg-desktop-portal-phosh-0.59.0.tar.xz
+"

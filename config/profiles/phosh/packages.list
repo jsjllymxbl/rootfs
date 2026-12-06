@@ -3,20 +3,27 @@
 phosh
 squeekboard
 phosh-mobile-settings
-udisks2
 
 # 桌面集成
 xdg-desktop-portal
-xdg-desktop-portal-gnome
+xdg-desktop-portal-phosh
 gnome-bluetooth
 
 # 应用
 gnome-console
 nautilus
-gvfs
 decibels
 loupe
 showtime
+snapshot
 epiphany
 papers
 gnome-text-editor
+
+# 工具
+gvfs
+udisks2
+zenity
+glycin-thumbnailer
+glycin-loaders
+ffmpegthumbnailer

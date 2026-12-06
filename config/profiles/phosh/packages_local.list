@@ -1,0 +1,2 @@
+# 0.58.0 的 FileChooser 在 GTK4 4.24 下崩溃，本地构建 0.59.0（pfs 0.2.1）替换
+xdg-desktop-portal-phosh:xdg-desktop-portal-phosh,xdg-desktop-portal-phosh-lang
